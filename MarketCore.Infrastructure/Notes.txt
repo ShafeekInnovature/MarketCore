@@ -1,0 +1,9 @@
+Request Flow Example
+When you call GET /api/Products:
+
+API: ProductsController receives the request and calls IProductService.GetAllProductsAsync().
+Application: ProductService calls IProductRepository.GetAllAsync().
+Infrastructure: ProductRepository uses MarketCoreDbContext to fetch data from SQL Server.
+Application: The repository returns domain Product entities. ProductService maps them into ProductDto.
+API: The controller returns the DTOs as a JSON response.
+Is there any specific part of this architecture you'd like to dive deeper into?

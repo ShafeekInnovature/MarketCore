@@ -1,3 +1,6 @@
 <Solution>
   <Project Path="MarketCore.API/MarketCore.API.csproj" />
+  <Project Path="MarketCore.Core/MarketCore.Core.csproj" />
+  <Project Path="MarketCore.Application/MarketCore.Application.csproj" />
+  <Project Path="MarketCore.Infrastructure/MarketCore.Infrastructure.csproj" />
 </Solution>
