@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace MarketCore.Infrastructure.Migrations
 {
     [DbContext(typeof(MarketCoreDbContext))]
-    [Migration("20260407081145_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20260407113338_Initial-Create-shafeeknew")]
+    partial class InitialCreateshafeeknew
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

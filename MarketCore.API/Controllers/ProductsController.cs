@@ -15,14 +15,14 @@ public class ProductsController : ControllerBase
         _productService = productService;
     }
 
-    [HttpGet]
+    [HttpGet("GetAll")]
     public async Task<ActionResult<IEnumerable<ProductDto>>> GetAll()
     {
         var products = await _productService.GetAllProductsAsync();
         return Ok(products);
     }
 
-    [HttpGet("{id}")]
+    [HttpGet("GetProduct{id}")]
     public async Task<ActionResult<ProductDto>> GetById(int id)
     {
         var product = await _productService.GetProductByIdAsync(id);
@@ -30,14 +30,14 @@ public class ProductsController : ControllerBase
         return Ok(product);
     }
 
-    [HttpPost]
+    [HttpPost("CreateProduct")]
     public async Task<ActionResult<ProductDto>> Create(CreateProductDto createProductDto)
     {
         var product = await _productService.CreateProductAsync(createProductDto);
         return CreatedAtAction(nameof(GetById), new { id = product.Id }, product);
     }
 
-    [HttpPut("{id}")]
+    [HttpPut("UpdateProduct{id}")]
     public async Task<IActionResult> Update(int id, UpdateProductDto updateProductDto)
     {
         if (id != updateProductDto.Id) return BadRequest("ID mismatch");
@@ -53,7 +53,7 @@ public class ProductsController : ControllerBase
         }
     }
 
-    [HttpDelete("{id}")]
+    [HttpDelete("DeleteProduct{id}")]
     public async Task<IActionResult> Delete(int id)
     {
         try
