@@ -18,6 +18,7 @@ public class ProductsController : ControllerBase
     [HttpGet("GetAll")]
     public async Task<ActionResult<IEnumerable<ProductDto>>> GetAll()
     {
+        throw new Exception();
         var products = await _productService.GetAllProductsAsync();
         return Ok(products);
     }

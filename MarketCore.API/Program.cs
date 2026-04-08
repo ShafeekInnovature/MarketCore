@@ -1,3 +1,4 @@
+using MarketCore.API.Extensions;
 using MarketCore.Application.Interfaces;
 using MarketCore.Application.Services;
 using MarketCore.Core.Interfaces;
@@ -41,6 +42,9 @@ if (app.Environment.IsDevelopment())
     });
 
 }
+
+
+app.UseGlobalExceptionHandler();
 
 app.UseHttpsRedirection();
 

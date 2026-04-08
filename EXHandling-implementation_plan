@@ -1,0 +1,62 @@
+# Global Exception Handling Implementation Plan
+
+This plan outlines the steps to implement a professional, production-ready global exception handling system for the MarketCore project.
+
+## User Review Required
+
+> [!IMPORTANT]
+> The implementation will include a hierarchy of custom exceptions in the `MarketCore.Core` project. This ensures that domain and application logic can throw specific exceptions that the API layer can then map to appropriate HTTP status codes.
+
+## Proposed Changes
+
+### Core Layer (MarketCore.Core)
+
+We will define a robust exception hierarchy to capture different error scenarios.
+
+#### [NEW] Exceptions Directory
+1. **`ApiException.cs`**: Abstract base exception for the application.
+2. **`NotFoundException.cs`**: Map to HTTP 404.
+3. **`ValidationException.cs`**: Map to HTTP 400 (includes validation errors).
+4. **`UnauthorizedException.cs`**: Map to HTTP 401.
+5. **`ForbiddenException.cs`**: Map to HTTP 403.
+6. **`ConflictException.cs`**: Map to HTTP 409.
+
+---
+
+### API Layer (MarketCore.API)
+
+We will implement the middleware and integrate it into the request pipeline.
+
+#### [NEW] Middleware/ExceptionHandlingMiddleware.cs
+- Catches all unhandled exceptions.
+- Logs the error with appropriate severity.
+- Formats the response using `Microsoft.AspNetCore.Mvc.ProblemDetails`.
+- Includes `TraceId` for debugging.
+- Hides stack traces and sensitive information in non-development environments.
+
+#### [MODIFY] Program.cs
+- Register the `ExceptionHandlingMiddleware` early in the pipeline.
+
+---
+
+### Application Layer (MarketCore.Application) - Optional/Future
+- Update services to throw these new exceptions instead of generic `Exception` or returning nulls where appropriate.
+
+## Open Questions
+
+1. Do you have a preferred logging framework (e.g., Serilog)? I will use the default `ILogger` for now.
+2. Should we include any specific metadata in the `ProblemDetails` extra properties (besides `TraceId`)?
+
+## Verification Plan
+
+### Automated Tests
+- I will create a temporary `DebugController` with endpoints that throw each of the custom exceptions.
+- I will use `curl` or a browser to verify:
+    - Status code correctness.
+    - JSON structure (ProblemDetails).
+    - Presence of `traceId`.
+    - Hiding of stack trace when `ASPNETCORE_ENVIRONMENT` is set to `Production`.
+
+### Manual Verification
+- Verify that Swagger shows the error responses (if configured).
+- Check console logs to ensure exceptions are logged correctly.
