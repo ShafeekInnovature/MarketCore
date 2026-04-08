@@ -1,0 +1,26 @@
+# JWT Authentication & Authorization Implementation Walkthrough
+
+We have successfully implemented JWT based authentication and authorization with refresh tokens, utilizing ASP.NET Core Identity.
+
+## Overview of Changes
+
+The following components were implemented:
+
+1. **Entities & DTOs**:
+   - `RefreshToken` entity tracks user refresh tokens.
+   - Core DTOs like `RegisterDto`, `LoginDto`, and `AuthResultDto` manage authentication payloads.
+2. **Infrastructure**:
+   - Integrated ASP.NET Core Identity via `IdentityDbContext<ApplicationUser>`.
+   - Setup `AuthService` which manages the ASP.NET Core Identity operations (creating users, checking passwords) and generates both short-lived access tokens and long-lived refresh tokens.
+3. **API & Configuration**:
+   - Registered JWT configuration in `appsettings.json` and wired up JWT Bearer authentication globally inside `Program.cs`.
+   - Built an `AuthController` offering `/api/auth/register`, `/api/auth/login`, and `/api/auth/refresh-token` endpoints.
+   - Secured the `ProductsController` by placing the `[Authorize]` attribute so that only requests with valid bearer tokens can access it.
+
+### Next Steps & How to Verify
+
+1. **Start the API Project**: You can now run the `MarketCore.API` application (`dotnet run` or from your IDE).
+2. **Register a User**: Execute `POST /api/auth/register` supplying an email, password, and username.
+3. **Login & Grab Tokens**: Call `POST /api/auth/login` and grab the `accessToken` resulting from it.
+4. **Access Secured Content**: Provide your bearer access token in the headers (`Authorization: Bearer <token>`) and send a GET/POST request to `/api/Products`.
+5. **Issue a Refresh**: Once the JWT naturally expires (defaults to 30 mins), you can call `POST /api/auth/refresh-token` with the expired JWT and the valid refresh token to acquire a new pair.

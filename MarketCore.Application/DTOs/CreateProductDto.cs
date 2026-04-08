@@ -11,6 +11,6 @@ public class CreateProductDto
     [MaxLength(500)]
     public string Description { get; set; } = string.Empty;
 
-    [Range(0.01, double.MaxValue, ErrorMessage = "Price must be greater than zero.")]
+    [Range(typeof(decimal), "0.01", "1000000", ErrorMessage = "Price must be greater than zero.")]
     public decimal Price { get; set; }
 }

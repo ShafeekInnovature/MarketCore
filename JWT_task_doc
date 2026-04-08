@@ -1,0 +1,18 @@
+- `[x]` Step 1: Update MarketCore.Core (Domain Layer)
+  - `[x]` Create `RefreshToken.cs` entity
+  - `[x]` Create `Roles.cs` constants
+- `[x]` Step 2: Update MarketCore.Application (Use Cases)
+  - `[x]` Create Authentication DTOs (`RegisterDto`, `LoginDto`, `TokenDto`, `AuthResultDto`, `RefreshTokenDto`)
+  - `[x]` Create `IAuthService.cs` interface
+- `[x]` Step 3: Update MarketCore.Infrastructure (Data & Identity)
+  - `[x]` Add `Microsoft.AspNetCore.Identity.EntityFrameworkCore` NuGet package
+  - `[x]` Create `ApplicationUser.cs`
+  - `[x]` Update `MarketCoreDbContext.cs` to inherit `IdentityDbContext` and configure Identity/RefreshToken
+  - `[x]` Implement `AuthService.cs`
+- `[x]` Step 4: Update MarketCore.API (Presentation)
+  - `[x]` Add `Microsoft.AspNetCore.Authentication.JwtBearer` NuGet package
+  - `[x]` Update `appsettings.json` with JWT settings
+  - `[x]` Configure Identity and JWT in `Program.cs`
+  - `[x]` Create `AuthController.cs`
+  - `[x]` Add `[Authorize]` attribute to `ProductsController.cs`
+- `[x]` Step 5: Verification (Build & Migrations)

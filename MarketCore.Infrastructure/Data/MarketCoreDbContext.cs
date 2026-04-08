@@ -1,15 +1,18 @@
 using MarketCore.Core.Entities;
+using MarketCore.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace MarketCore.Infrastructure.Data;
 
-public class MarketCoreDbContext : DbContext
+public class MarketCoreDbContext : IdentityDbContext<ApplicationUser>
 {
     public MarketCoreDbContext(DbContextOptions<MarketCoreDbContext> options) : base(options)
     {
     }
 
     public DbSet<Product> Products { get; set; }
+    public DbSet<RefreshToken> RefreshTokens { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

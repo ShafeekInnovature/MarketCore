@@ -1,0 +1,85 @@
+# JWT Authentication & Authorization Implementation Plan
+
+This implementation plan outlines the steps to introduce JWT-based authentication and authorization (with refresh tokens) into the `MarketCore` solution, preserving the Clean Architecture pattern.
+
+## User Review Required
+> [!IMPORTANT]
+> Please review this plan, particularly the identity approach. 
+> 
+> I am proposing to use **ASP.NET Core Identity** alongside EF Core, as it provides robust user management, password hashing, and role support out-of-the-box. We will encapsulate it inside the Infrastructure layer.
+>
+> If you prefer a **fully custom user entity** (using something like BCrypt for hashing manually) without ASP.NET Core Identity, please let me know and I will adjust the plan!
+
+## Proposed Changes
+
+### 1. MarketCore.Core (Domain Layer)
+We will add basic representations or interfaces related to User authentication without depending on ASP.NET Core Identity directly.
+#### [NEW] `MarketCore.Core/Entities/RefreshToken.cs`
+- Used to store refresh token details.
+#### [NEW] `MarketCore.Core/Constants/Roles.cs`
+- Static class defining roles like `Admin`, `User`.
+
+---
+
+### 2. MarketCore.Application (Use Cases / Services Layer)
+We will define DTOs and interfaces for the authentication service.
+#### [NEW] `MarketCore.Application/DTOs/Auth/RegisterDto.cs`
+#### [NEW] `MarketCore.Application/DTOs/Auth/LoginDto.cs`
+#### [NEW] `MarketCore.Application/DTOs/Auth/TokenDto.cs`
+#### [NEW] `MarketCore.Application/DTOs/Auth/AuthResultDto.cs`
+#### [NEW] `MarketCore.Application/DTOs/Auth/RefreshTokenDto.cs`
+#### [NEW] `MarketCore.Application/Interfaces/IAuthService.cs`
+- Methods: `RegisterAsync`, `LoginAsync`, `RefreshTokenAsync`.
+
+---
+
+### 3. MarketCore.Infrastructure (Data Access & Identity Layer)
+This project will handle ASP.NET Core Identity, database access, and JWT token generation.
+#### [MODIFY] `MarketCore.Infrastructure/MarketCore.Infrastructure.csproj`
+- Add NuGet packages: `Microsoft.AspNetCore.Identity.EntityFrameworkCore`, `Microsoft.AspNetCore.Authentication.JwtBearer`.
+#### [NEW] `MarketCore.Infrastructure/Identity/ApplicationUser.cs`
+- Inherits from `IdentityUser` and adds any custom fields.
+#### [MODIFY] `MarketCore.Infrastructure/Data/MarketCoreDbContext.cs`
+- Change inheritance from `DbContext` to `IdentityDbContext<ApplicationUser>`.
+- Add `DbSet<RefreshToken>` and configure identity relationships.
+#### [NEW] `MarketCore.Infrastructure/Services/AuthService.cs`
+- Implements `IAuthService` using `UserManager<ApplicationUser>` and `SignInManager<ApplicationUser>`.
+- Performs password checking and JWT generation.
+
+---
+
+### 4. MarketCore.API (Presentation Layer)
+We will configure JWT authentication and add the Auth Controller.
+#### [MODIFY] `MarketCore.API/MarketCore.API.csproj`
+- Add NuGet package `Microsoft.AspNetCore.Authentication.JwtBearer` for JWT support.
+#### [MODIFY] `MarketCore.API/appsettings.json`
+- Add `Jwt` configuration section (Issuer, Audience, Key, Expiration).
+#### [MODIFY] `MarketCore.API/Program.cs`
+- Configure `AddIdentity`.
+- Configure `AddAuthentication` and `AddJwtBearer`.
+- Register `IAuthService`.
+- Add `app.UseAuthentication()`.
+- Configure Swagger to enable bearer token authorization input.
+#### [NEW] `MarketCore.API/Controllers/AuthController.cs`
+- Endpoints: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/refresh-token`.
+#### [MODIFY] `MarketCore.API/Controllers/ProductsController.cs` (if existing)
+- Add `[Authorize]` attribute to secure endpoints or specific operations (e.g., `[Authorize(Roles = "Admin")]` for POST/PUT/DELETE).
+
+## Open Questions
+
+1. **Identity Approach:** Are you comfortable utilizing ASP.NET Core Identity, or would you prefer a fully custom database table without the Identity framework?
+2. **Token Expiration:** Can we proceed with typical defaults (e.g., JWT valid for 30-60 minutes, Refresh Token valid for 7 days)?
+3. **Roles:** Do you want standard roles seeded by default (e.g. `Admin`, `User`)?
+
+## Verification Plan
+
+### Automated Steps
+1. Re-build the solution to ensure no compilation errors.
+2. Run EF Core migrations to create the Identity tables and the RefreshToken table.
+
+### Manual Verification
+1. Run the API and open Swagger.
+2. Register a new user (`POST /api/auth/register`).
+3. Login via `POST /api/auth/login` to receive `AccessToken` & `RefreshToken`.
+4. Validate the token in Swagger's authorization field and access a secure endpoint (e.g., specific Product endpoints).
+5. Ensure `POST /api/auth/refresh-token` successfully exchanges the refresh token for a new set of tokens.
